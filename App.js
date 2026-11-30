@@ -10,7 +10,7 @@ import { removerUsuarioLogado, setEmpresa, setUsuarioLogado } from "./src/slices
 import { buscarEmpresa, buscarUsuario, sair } from "./src/services/loginService";
 import { estadoAuth } from "./src/services/estadoAuth";
 import LoginStackNavigator from "./src/components/LoginStackNavigator";
-import DrawerNavigator from "./src/components/DrawerNavigator";
+import NavegadorLogado from "./src/components/NavegadorLogado";
 
 function Raiz() {
   const dispatch = useDispatch();
@@ -62,8 +62,9 @@ function Raiz() {
       </View>
     );
   }
+  
 
-  return usuarioLogado ? <DrawerNavigator /> : <LoginStackNavigator />;
+  return usuarioLogado ? <NavegadorLogado /> : <LoginStackNavigator />;
 }
 
 export default function App() {
