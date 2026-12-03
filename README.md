@@ -94,23 +94,23 @@
 - [x] Implementar histórico de serviços realizados.
 
 ## 9. Integrações externas
-- [ ] Integrar API de mapas.
-- [ ] Implementar geocodificação de endereços.
-- [ ] Implementar visualização de mapas.
-- [ ] Implementar obtenção de localização GPS.
-- [ ] Implementar cálculo e visualização de rotas.
+- [x] Integrar API de mapas.
+- [x] Implementar geocodificação de endereços.
+- [x] Implementar visualização de mapas.
+- [x] Implementar obtenção de localização GPS.
+- [x] Implementar cálculo e visualização de rotas.
 - [ ] Integrar API de previsão do tempo.
 - [ ] Implementar consulta climática por localização e data.
-- [ ] Implementar tratamento de indisponibilidade das APIs externas.
+- [x] Implementar tratamento de indisponibilidade das APIs externas.
 
 ## 10. Câmera e armazenamento de arquivos
-- [ ] Implementar solicitação de permissão para câmera.
-- [ ] Implementar captura de fotografias.
-- [ ] Criar componente de visualização de imagens.
-- [ ] Implementar envio de imagens para o servidor.
-- [ ] Implementar armazenamento de fotografias.
-- [ ] Associar fotografias aos registros de execução.
-- [ ] Implementar otimização e compressão de imagens.
+- [x] Implementar solicitação de permissão para câmera.
+- [x] Implementar captura de fotografias.
+- [x] Criar componente de visualização de imagens.
+- [x] Implementar envio de imagens para o servidor.
+- [x] Implementar armazenamento de fotografias.
+- [x] Associar fotografias aos registros de execução.
+- [x] Implementar otimização e compressão de imagens.
 
 ## 11. Notificações e acompanhamento
 - [ ] Implementar sistema de notificações.
@@ -144,8 +144,8 @@
 - [ ] Testar criação e edição de agendamentos.
 - [ ] Testar algoritmo de disponibilidade.
 - [ ] Testar conflitos de horários.
-- [ ] Testar início e finalização de serviços.
-- [ ] Testar envio e armazenamento de fotografias.
+- [x] Testar início e finalização de serviços.
+- [x] Testar envio e armazenamento de fotografias.
 - [ ] Testar APIs externas.
 - [ ] Testar notificações.
 - [ ] Realizar testes de responsividade.
