@@ -1,6 +1,5 @@
-
 // Iniciar / finalizar serviço e consultas do executor.
-
+// ATENÇÃO: confira o import do `db` com o que o firebase-init.js exporta.
 import { collection, doc, getDoc, getDocs, query, runTransaction, where } from "firebase/firestore";
 import { db } from "../../firebase-init";
 import Agendamento, { STATUS_AGENDAMENTO } from "../models/Agendamento";
@@ -19,7 +18,7 @@ function falhar(erros) {
   throw new Error(erros.join(" "));
 }
 
-//   Serviços do executor, do mais próximo ao mais distante
+// RF27: serviços do executor, do mais próximo ao mais distante (ordena no app: não exige índice).
 export async function listarAgendamentosDoExecutor(empresaId, executorId) {
   const q = query(
     collection(db, "empresas", empresaId, "agendamentos"),
@@ -31,7 +30,7 @@ export async function listarAgendamentosDoExecutor(empresaId, executorId) {
     .sort((a, b) => (a.inicioPrevisto ?? 0) - (b.inicioPrevisto ?? 0));
 }
 
-// ---- Grava o horário de início automaticamente ----
+// RF30, RF37, RN18: grava o horário de início automaticamente.
 export async function iniciarServico(empresaId, agendamentoId, usuario) {
   if (usuario.empresaId !== empresaId) falhar(["Acesso negado."]); // RN03
   await runTransaction(db, async (t) => {
@@ -57,7 +56,7 @@ export async function iniciarServico(empresaId, agendamentoId, usuario) {
   });
 }
 
-// Observações, justificativa e fotos durante ou depois da execução
+// RF32, RF34: observações, justificativa e fotos durante ou depois da execução.
 export async function registrarNaExecucao(empresaId, agendamentoId, usuario, dados) {
   if (usuario.empresaId !== empresaId) falhar(["Acesso negado."]);
   await runTransaction(db, async (t) => {
@@ -75,7 +74,7 @@ export async function registrarNaExecucao(empresaId, agendamentoId, usuario, dad
   });
 }
 
-// Finaliza, grava o fim e calcula o tempo real
+// RF31, RF38, RF39, RN17, RN19-21: finaliza, grava o fim e calcula o tempo real.
 export async function finalizarServico(empresaId, agendamentoId, usuario, dados = {}) {
   if (usuario.empresaId !== empresaId) falhar(["Acesso negado."]);
   await runTransaction(db, async (t) => {
@@ -102,7 +101,7 @@ export async function finalizarServico(empresaId, agendamentoId, usuario, dados 
   });
 }
 
-// Telas do executor: um agendamento, um serviço, ou todos os serviços da empresa (id -> Servico)
+// Telas do executor: um agendamento, um serviço, ou todos os serviços da empresa (id -> Servico).
 export async function buscarAgendamento(empresaId, agendamentoId) {
   const snap = await getDoc(refAgendamento(empresaId, agendamentoId));
   return snap.exists() ? new Agendamento().fromFirestore(snap) : null;
@@ -121,4 +120,26 @@ export async function buscarServicosPorId(empresaId) {
     mapa[d.id] = new Servico().fromFirestore(d);
   });
   return mapa;
+}
+
+// RF34, RF40: anexa uma foto (já enviada ao Storage) ao registro de execução.
+export const MAX_FOTOS = 10; // limita o espaço usado por serviço (RNF14)
+
+export async function adicionarFotoNaExecucao(empresaId, agendamentoId, usuario, foto) {
+  if (usuario.empresaId !== empresaId) falhar(["Acesso negado."]);
+  await runTransaction(db, async (t) => {
+    const snap = await t.get(refAgendamento(empresaId, agendamentoId));
+    if (!snap.exists()) falhar(["Agendamento não encontrado."]);
+    const agendamento = new Agendamento().fromFirestore(snap);
+    if (
+      !ehResponsavel(usuario, agendamento) ||
+      !agendamento.execucao ||
+      agendamento.status === STATUS_AGENDAMENTO.CANCELADO
+    ) {
+      falhar(["Não é possível anexar fotos neste serviço."]);
+    }
+    const fotos = agendamento.execucao.fotos ?? [];
+    if (fotos.length >= MAX_FOTOS) falhar([`Limite de ${MAX_FOTOS} fotos por serviço.`]);
+    t.update(snap.ref, { "execucao.fotos": [...fotos, foto], atualizadoEm: new Date() });
+  });
 }

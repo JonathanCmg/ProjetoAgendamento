@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Card, Chip, SegmentedButtons, Text } from "react-native-paper";
@@ -11,12 +10,12 @@ import { fimDoDia, formatarDataHora, formatarDuracao, formatarEndereco, ROTULOS_
 
 const ENCERRADOS = [STATUS_AGENDAMENTO.CONCLUIDO, STATUS_AGENDAMENTO.CANCELADO];
 
-export default function PageMeusServicos({ navigation }) {
+export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
   const usuario = useSelector((state) => state.usuarioLogado.usuarioLogado);
 
   const [agendamentos, setAgendamentos] = useState([]);
   const [servicos, setServicos] = useState({});
-  const [aba, setAba] = useState("hoje");
+  const [aba, setAba] = useState(abaInicial);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState(null);
@@ -39,7 +38,7 @@ export default function PageMeusServicos({ navigation }) {
     }
   }, [usuario]);
 
-  // Recarrega sempre que a tela volta a ficar em foco (ex: depois de iniciar/finalizar)
+  // Recarrega sempre que a tela volta a ficar em foco (ex.: depois de iniciar/finalizar).
   useFocusEffect(
     useCallback(() => {
       carregar();

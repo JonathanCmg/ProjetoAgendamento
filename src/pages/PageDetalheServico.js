@@ -1,6 +1,3 @@
-
-// fotos e mapa  ficam para a próxima etapa
-
 import { useCallback, useEffect, useState } from "react";
 import { Alert, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Card, Chip, Divider, Text, TextInput } from "react-native-paper";
@@ -15,10 +12,11 @@ import {
   registrarNaExecucao,
 } from "../services/execucaoService";
 import { formatarDataHora, formatarDuracao, formatarEndereco, ROTULOS_STATUS } from "../utils/formatarData";
+import FotosExecucao from "../components/FotosExecucao";
+import MapaServico from "../components/MapaServico";
 
 function mensagemDeErro(error) {
-  
-  // Erros das regras (Error simples) têm texto próprio ----- erros do Firebase têm `code` -----
+  // Erros das regras (Error simples) têm texto próprio; erros do Firebase têm `code`.
   return error?.code ? "Não foi possível concluir a operação. Verifique a conexão e tente novamente." : error.message;
 }
 
@@ -54,6 +52,12 @@ export default function PageDetalheServico({ route }) {
       setCarregando(false);
     }
   }, [usuario, agendamentoId]);
+
+  // Recarrega só o agendamento (fotos), sem apagar o que o executor está digitando.
+  async function recarregarAgendamento() {
+    const ag = await buscarAgendamento(usuario.empresaId, agendamentoId);
+    if (ag) setAgendamento(ag);
+  }
 
   useEffect(() => {
     carregar();
@@ -110,8 +114,7 @@ export default function PageDetalheServico({ route }) {
       Alert.alert("Pronto", "Informações salvas.");
     });
 
-    
-  // NÃO FINALIZADO ----  rota até o endereço no app de mapas do celular (sem API por enquanto)
+  // RF45: rota até o endereço no app de mapas do celular (sem chave de API).
   function abrirRota() {
     const { lat, lng } = agendamento.endereco;
     const destino = lat != null && lng != null ? `${lat},${lng}` : formatarEndereco(agendamento.endereco);
@@ -164,6 +167,7 @@ export default function PageDetalheServico({ route }) {
             {!!agendamento.cliente?.nome && <Text style={styles.linha}>Cliente: {agendamento.cliente.nome}</Text>}
             {!!agendamento.cliente?.telefone && <Text>Telefone: {agendamento.cliente.telefone}</Text>}
             {!!formatarEndereco(agendamento.endereco) && <Text style={styles.linha}>{formatarEndereco(agendamento.endereco)}</Text>}
+            {!!formatarEndereco(agendamento.endereco) && <MapaServico endereco={agendamento.endereco} />}
             {!!formatarEndereco(agendamento.endereco) && (
               <Button icon="map-marker-outline" mode="outlined" onPress={abrirRota} style={styles.botao}>
                 Abrir rota no mapa
@@ -208,7 +212,14 @@ export default function PageDetalheServico({ route }) {
                   <Text>Tempo real: {formatarDuracao(execucao.tempoRealMin)}</Text>
                 </>
               )}
-              <Text style={styles.linha}>Fotografias: {execucao.fotos?.length ?? 0}</Text>
+              <FotosExecucao
+                empresaId={usuario.empresaId}
+                agendamentoId={agendamentoId}
+                usuario={usuario}
+                fotos={execucao.fotos ?? []}
+                podeAdicionar={status !== STATUS_AGENDAMENTO.CANCELADO}
+                onAlterado={recarregarAgendamento}
+              />
             </Card.Content>
           </Card>
         )}
