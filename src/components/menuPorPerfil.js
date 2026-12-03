@@ -1,5 +1,6 @@
 import PageInicio from "../pages/PageInicio";
 import PageEmConstrucao from "../pages/PageEmConstrucao";
+import PageMeusServicos from "../pages/PageMeusServicos";
 import { PERFIS } from "../models/perfis";
 
 // Cria uma tela provisória. Quando a tela real existir, é só trocar o "component".
@@ -15,7 +16,7 @@ const AGENDAMENTOS = { name: "Agendamentos", title: "Agendamentos", component: e
 const CALENDARIO = { name: "Calendario", title: "Calendário", component: emConstrucao("Calendário") };
 const ACOMPANHAMENTO = { name: "Acompanhamento", title: "Acompanhamento", component: emConstrucao("Acompanhamento") };
 const EMPRESA = { name: "Empresa", title: "Empresa", component: emConstrucao("Empresa") };
-const MEUS_SERVICOS = { name: "MeusServicos", title: "Meus serviços", component: emConstrucao("Meus serviços") };
+const MEUS_SERVICOS = { name: "MeusServicos", title: "Meus serviços", component: PageMeusServicos };
 const HISTORICO = { name: "Historico", title: "Histórico", component: emConstrucao("Histórico") };
 const NOTIFICACOES = { name: "Notificacoes", title: "Notificações", component: emConstrucao("Notificações") };
 

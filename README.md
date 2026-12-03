@@ -79,19 +79,19 @@
 - [ ] Integrar calendário com os dados do backend.
 
 ## 8. Execução dos serviços
-- [ ] Criar View inicial do Executor.
-- [ ] Criar View de Serviços Agendados.
-- [ ] Criar View de Detalhes do Serviço.
-- [ ] Criar View de Execução.
-- [ ] Implementar botão de iniciar serviço.
-- [ ] Implementar registro automático do horário de início.
-- [ ] Implementar botão de finalizar serviço.
-- [ ] Implementar registro automático do horário de término.
-- [ ] Implementar cálculo do tempo real de execução.
-- [ ] Implementar formulário de observações.
-- [ ] Implementar registro de justificativas para atrasos.
-- [ ] Implementar validação de status da execução.
-- [ ] Implementar histórico de serviços realizados.
+- [x] Criar View inicial do Executor.
+- [x] Criar View de Serviços Agendados.
+- [x] Criar View de Detalhes do Serviço.
+- [x] Criar View de Execução.
+- [x] Implementar botão de iniciar serviço.
+- [x] Implementar registro automático do horário de início.
+- [x] Implementar botão de finalizar serviço.
+- [x] Implementar registro automático do horário de término.
+- [x] Implementar cálculo do tempo real de execução.
+- [x] Implementar formulário de observações.
+- [x] Implementar registro de justificativas para atrasos.
+- [x] Implementar validação de status da execução.
+- [x] Implementar histórico de serviços realizados.
 
 ## 9. Integrações externas
 - [ ] Integrar API de mapas.
@@ -118,7 +118,7 @@
 - [ ] Implementar notificações de alterações.
 - [ ] Implementar notificações de cancelamentos.
 - [ ] Implementar notificações de proximidade de prazos.
-- [ ] Implementar identificação de serviços atrasados.
+- [x] Implementar identificação de serviços atrasados.
 - [ ] Criar View de Notificações.
 - [ ] Criar View de Acompanhamento de Serviços.
 - [ ] Implementar atualização dos status dos serviços.
