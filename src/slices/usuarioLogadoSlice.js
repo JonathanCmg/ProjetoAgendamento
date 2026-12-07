@@ -1,6 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-// Guarda a "sessão": quem está logado (com perfil) e a empresa dele.
 export const usuarioLogadoSlice = createSlice({
   name: "usuarioLogado",
   initialState: { usuarioLogado: null, empresa: null },

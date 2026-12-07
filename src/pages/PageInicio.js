@@ -19,6 +19,7 @@ export default function PageInicio() {
       <Text variant="bodyLarge" style={styles.linha}>
         Empresa: {empresa?.nome ?? "(empresa não encontrada)"}
       </Text>
+
     </View>
   );
 }

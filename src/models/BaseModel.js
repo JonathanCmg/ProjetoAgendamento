@@ -1,4 +1,3 @@
-// Classe base de todos os models. Cuida de id, criadoEm e atualizadoEm.
 export default class BaseModel {
   constructor(dados) {
     this.id = dados?.id ?? null;
@@ -6,13 +5,11 @@ export default class BaseModel {
     this.atualizadoEm = dados?.atualizadoEm ?? new Date();
   }
 
-  // Timestamp do Firestore -> Date
   static paraData(valor) {
     if (!valor) return null;
     return valor.toDate ? valor.toDate() : valor;
   }
 
-  // Objeto que vai para o Firestore (o id NÃO é gravado: ele é o nome do documento)
   toFirestore() {
     return {
       criadoEm: this.criadoEm,

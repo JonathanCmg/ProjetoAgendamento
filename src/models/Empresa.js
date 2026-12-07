@@ -1,6 +1,5 @@
 import BaseModel from "./BaseModel";
 
-// Documento: empresas/{empresaId}
 export default class Empresa extends BaseModel {
   constructor(dados) {
     super(dados);
@@ -27,7 +26,6 @@ export default class Empresa extends BaseModel {
     return this;
   }
 
-  // Objeto simples (serializável) para guardar no Redux
   toPlain() {
     return {
       id: this.id,

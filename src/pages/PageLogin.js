@@ -17,7 +17,7 @@ export default function PageLogin({ navigation }) {
     setCarregando(true);
     try {
       await loginEmailSenha(email, senha);
-      // Se deu certo, o App.js percebe o login (onAuthStateChanged) e troca de tela.
+
     } catch (error) {
       console.log("ERRO LOGIN:", error?.code, error?.message);
       Alert.alert("Erro ao entrar", traduzirErroAuth(error));

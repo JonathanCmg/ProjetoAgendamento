@@ -5,7 +5,6 @@ import PageRecuperarSenha from "../pages/PageRecuperarSenha";
 
 const Stack = createNativeStackNavigator();
 
-// Telas para quem NÃO está logado.
 export default function LoginStackNavigator() {
   return (
     <Stack.Navigator>

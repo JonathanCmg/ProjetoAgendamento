@@ -1,8 +1,7 @@
-// Converte entre classes (models) e objetos simples do Firestore.
 export default function firebaseConverter(ModelClass) {
   return {
     toFirestore(modelo) {
-      return modelo.toFirestore(); // atenção: precisa do return
+      return modelo.toFirestore();
     },
     fromFirestore(snapshot, options) {
       return new ModelClass().fromFirestore(snapshot, options);
