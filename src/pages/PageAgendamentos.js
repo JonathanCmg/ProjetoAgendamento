@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Card, Chip, Text } from "react-native-paper";
+import { ActivityIndicator, Button, FAB, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AcoesCartao from "../components/AcoesCartao";
 import { useSelector } from "react-redux";
+import CartaoServico from "../components/CartaoServico";
+import EstadoVazio from "../components/EstadoVazio";
 import { podeEditar } from "../models/agendamentoRegras";
 import { cancelarAgendamento, observarAgendamentos } from "../services/agendamentoService";
 import { listarFuncionarios } from "../services/funcionarioService";
 import { listarServicos } from "../services/servicoService";
-import { formatarDataHora, formatarEndereco, ROTULOS_STATUS } from "../utils/formatarData";
+import { formatarEndereco } from "../utils/formatarData";
 
 export default function PageAgendamentos({ navigation }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const usuario = useSelector((state) => state.usuarioLogado.usuarioLogado);
   const [lista, setLista] = useState([]);
   const [servicos, setServicos] = useState({});
@@ -51,32 +57,44 @@ export default function PageAgendamentos({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Button mode="contained" icon="plus" onPress={() => navigation.navigate("FormAgendamento")} style={styles.botao}>
-        Novo agendamento
-      </Button>
-      {!!erro && <Text style={styles.erro}>{erro}</Text>}
+      {!!erro && <EstadoVazio icone="wifi-off" texto={erro} />}
       <FlatList
         data={lista}
         keyExtractor={(a) => a.id}
-        contentContainerStyle={styles.lista}
-        ListEmptyComponent={<Text style={styles.erro}>Nenhum agendamento.</Text>}
+        contentContainerStyle={[styles.lista, { paddingBottom: 96 + insets.bottom }]}
+        ListEmptyComponent={erro ? null : <EstadoVazio icone="calendar-blank-outline" texto="Nenhum agendamento." />}
         renderItem={({ item }) => (
-          <Card style={styles.card} onPress={() => navigation.navigate("DetalheAgendamento", { agendamentoId: item.id })}>
-            <Card.Title title={servicos[item.servicoId] ?? "Serviço"} subtitle={formatarDataHora(item.inicioPrevisto)} />
-            <Card.Content>
-              <Text>Cliente: {item.cliente.nome}</Text>
-              <Text>Responsável: {nomes[item.executorId] ?? "-"}</Text>
-              {!!formatarEndereco(item.endereco) && <Text>{formatarEndereco(item.endereco)}</Text>}
-              <Chip compact style={styles.chip}>{ROTULOS_STATUS[item.status] ?? item.status}</Chip>
-            </Card.Content>
-            {podeEditar(item) && (
-              <Card.Actions>
-                <Button onPress={() => navigation.navigate("FormAgendamento", { agendamentoId: item.id })}>Reagendar / editar</Button>
-                <Button onPress={() => cancelar(item)}>Cancelar</Button>
-              </Card.Actions>
-            )}
-          </Card>
+          <CartaoServico
+            titulo={servicos[item.servicoId] ?? "Serviço"}
+            horario={item.inicioPrevisto}
+            status={item.status}
+            linhas={[
+              { icone: "account-outline", texto: item.cliente.nome ? `Cliente: ${item.cliente.nome}` : null },
+              { icone: "account-hard-hat", texto: `Responsável: ${nomes[item.executorId] ?? "-"}` },
+              { icone: "map-marker-outline", texto: formatarEndereco(item.endereco) },
+            ]}
+            onPress={() => navigation.navigate("DetalheAgendamento", { agendamentoId: item.id })}
+            acoes={
+              podeEditar(item) ? (
+                <AcoesCartao>
+                  <Button icon="calendar-edit" onPress={() => navigation.navigate("FormAgendamento", { agendamentoId: item.id })}>
+                    Reagendar / editar
+                  </Button>
+                  <Button icon="cancel" textColor={colors.error} onPress={() => cancelar(item)}>
+                    Cancelar
+                  </Button>
+                </AcoesCartao>
+              ) : null
+            }
+          />
         )}
+      />
+      <FAB
+        icon="plus"
+        label="Novo agendamento"
+        color={colors.onSecondary}
+        style={[styles.fab, { backgroundColor: colors.secondary, bottom: 16 + insets.bottom }]}
+        onPress={() => navigation.navigate("FormAgendamento")}
       />
     </View>
   );
@@ -84,10 +102,7 @@ export default function PageAgendamentos({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  botao: { margin: 16, marginBottom: 0 },
-  lista: { padding: 16, paddingBottom: 32 },
-  card: { marginBottom: 12 },
-  chip: { alignSelf: "flex-start", marginTop: 8 },
+  lista: { padding: 16, paddingBottom: 96 },
   centro: { flex: 1, justifyContent: "center" },
-  erro: { textAlign: "center", marginTop: 24 },
+  fab: { position: "absolute", right: 16, bottom: 16 },
 });

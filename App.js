@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { ActivityIndicator, PaperProvider } from "react-native-paper";
-import { MD3LightTheme } from "react-native-paper";
-import { DefaultTheme as NavigationTheme, NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer } from "@react-navigation/native";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./firebase-init";
@@ -13,40 +12,7 @@ import { estadoAuth } from "./src/services/estadoAuth";
 import LoginStackNavigator from "./src/components/LoginStackNavigator";
 import NavegadorLogado from "./src/components/NavegadorLogado";
 import ErrorBoundary from "./src/components/ErrorBoundary";
-
-const cores = {
-  primary: "#176B62",
-  onPrimary: "#FFFFFF",
-  primaryContainer: "#C9EEE7",
-  onPrimaryContainer: "#073B35",
-  secondary: "#53656D",
-  background: "#F4F7F8",
-  surface: "#FFFFFF",
-  surfaceVariant: "#E8EFF0",
-  onSurface: "#172B33",
-  onSurfaceVariant: "#52666D",
-  outline: "#C7D3D5",
-  error: "#BA1A1A",
-};
-
-const temaPapel = {
-  ...MD3LightTheme,
-  roundness: 16,
-  colors: { ...MD3LightTheme.colors, ...cores },
-};
-
-const temaNavegacao = {
-  ...NavigationTheme,
-  colors: {
-    ...NavigationTheme.colors,
-    primary: cores.primary,
-    background: cores.background,
-    card: cores.surface,
-    text: cores.onSurface,
-    border: cores.outline,
-    notification: cores.error,
-  },
-};
+import { tema, temaNavegacao } from "./src/theme/tema";
 
 function Raiz() {
   const dispatch = useDispatch();
@@ -93,7 +59,7 @@ function Raiz() {
 
   if (carregando) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: cores.background }}>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" />
       </View>
     );
@@ -105,7 +71,7 @@ function Raiz() {
 export default function App() {
   return (
     <Provider store={store}>
-      <PaperProvider theme={temaPapel}>
+      <PaperProvider theme={tema}>
         <NavigationContainer theme={temaNavegacao}>
           <ErrorBoundary>
             <Raiz />

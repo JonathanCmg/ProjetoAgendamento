@@ -1,163 +1,158 @@
-# Cronograma de Desenvolvimento
+<div align="center">
 
-## 1. Configuração inicial
-- [x] Criar repositório no GitHub.
-- [x] Configurar ambiente de desenvolvimento.
-- [x] Criar projeto React Native.
-- [x] Add o Expo.
-- [x] Configurar estrutura de diretórios.
-- [x] Configurar navegação entre telas.
-- [x] Definir arquitetura do sistema.
-- [x] Configurar conexão com o servidor.
+# 📅 WorkSync
 
-## 2. Banco de dados e backend
-- [x] Criar banco de dados Firebase.
-- [x] Implementar API de comunicação com o banco.
-- [x] Implementar validação dos dados recebidos.
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-000020?style=flat-square&logo=expo&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow?style=flat-square)
 
-## 3. Autenticação e gerenciamento de usuários
-- [x] Criar View de Login.
-- [x] Criar View de Cadastro de Empresa.
-- [x] Criar View de Recuperação de Senha.
-- [x] Implementar autenticação de usuários.
-- [x] Implementar criptografia/hash de senhas.
-- [x] Implementar controle de sessão.
-- [x] Implementar níveis de acesso (Administrador, Agendador e Executor).
-- [x] Implementar middleware de autenticação.
-- [x] Implementar controle de permissões.
-- [x] Implementar isolamento de dados por empresa.
-- [x] Criar CRUD de funcionários.
-- [x] Implementar associação de funcionários às empresas.
+**Aplicativo mobile para agendamento, organização e acompanhamento da execução de serviços**
 
-## 4. Interface administrativa
-- [x] Criar View Dashboard Administrativo.
-- [x] Criar View de Gerenciamento de Funcionários.
-- [x] Criar View de Cadastro de Funcionários.
-- [x] Criar View de Edição de Funcionários.
-- [x] Criar View de Gerenciamento de Empresas.
-- [x] Criar componentes reutilizáveis de formulários.
-- [x] Implementar navegação administrativa.
-- [x] Implementar exibição de informações conforme permissões.
+</div>
 
-## 5. Gerenciamento de serviços
-- [x] Criar View de Listagem de Serviços.
-- [x] Criar View de Cadastro de Serviços.
-- [x] Criar View de Edição de Serviços.
-- [x] Implementar CRUD de serviços.
-- [x] Implementar definição de duração estimada.
-- [x] Implementar definição de prazo máximo de execução.
-- [x] Implementar cadastro de informações adicionais.
-- [x] Serviços são um catálogo da empresa; o executor é escolhido pelo agendador no agendamento (sem associação fixa).
-- [x] Implementar cadastro de tarefas personalizadas.
+---
 
-## 6. Sistema de agendamentos
-- [x] Criar View de Novo Agendamento.
-- [x] Criar View de Edição de Agendamento.
-- [x] Criar View de Listagem de Agendamentos.
-- [x] Implementar seleção de serviço.
-- [x] Implementar seleção de funcionário responsável.
-- [x] Implementar seleção de data e horário.
-- [x] Implementar cadastro de endereço.
-- [x] Implementar campo de observações.
-- [x] Desenvolver algoritmo de verificação de disponibilidade.
-- [x] Implementar validação de conflitos de horários.
-- [x] Implementar cálculo de duração dos agendamentos.
-- [x] Implementar reagendamento e cancelamento.
-- [x] Implementar atualização automática dos registros.
+## 📖 Sobre o Projeto
 
-## 7. Calendário e visualização
-- [x] Criar View de Calendário.
-- [x] Implementar visualização diária.
-- [x] Implementar visualização semanal.
-- [x] Implementar visualização mensal.
-- [x] Criar componente de linha do tempo diária.
-- [x] Implementar exibição dos horários agendados.
-- [x] Implementar identificação visual de conflitos.
-- [x] Implementar filtros por funcionário.
-- [x] Implementar filtros por serviço.
-- [x] Implementar filtros por status.
-- [x] Integrar calendário com os dados do backend.
+O **WorkSync** é um aplicativo desenvolvido para facilitar o gerenciamento de serviços. A plataforma permite organizar equipes, cadastrar serviços, criar agendamentos e acompanhar sua execução pelos funcionários.
 
-## 8. Execução dos serviços
-- [x] Criar View inicial do Executor.
-- [x] Criar View de Serviços Agendados.
-- [x] Criar View de Detalhes do Serviço.
-- [x] Criar View de Execução.
-- [x] Implementar botão de iniciar serviço.
-- [x] Implementar registro automático do horário de início.
-- [x] Implementar botão de finalizar serviço.
-- [x] Implementar registro automático do horário de término.
-- [x] Implementar cálculo do tempo real de execução.
-- [x] Implementar formulário de observações.
-- [x] Implementar registro de justificativas para atrasos.
-- [x] Implementar validação de status da execução.
-- [x] Implementar histórico de serviços realizados.
+O sistema conta com áreas destinadas à administração, ao agendamento e aos profissionais responsáveis pela execução dos serviços. Também utiliza informações de previsão do tempo para auxiliar no planejamento.
 
-## 9. Integrações externas
-- [x] Integrar API de mapas.
-- [x] Implementar geocodificação de endereços.
-- [x] Implementar visualização de mapas.
-- [x] Implementar obtenção de localização GPS.
-- [x] Implementar cálculo e visualização de rotas.
-- [x] Integrar API de previsão do tempo.
-- [x] Implementar consulta climática por localização e data.
-- [x] Implementar tratamento de indisponibilidade das APIs externas.
+---
 
-## 10. Câmera e armazenamento de arquivos
-- [x] Implementar solicitação de permissão para câmera.
-- [x] Implementar captura de fotografias.
-- [x] Criar componente de visualização de imagens.
-- [x] Implementar envio de imagens para o servidor.
-- [x] Implementar armazenamento de fotografias.
-- [x] Associar fotografias aos registros de execução.
-- [x] Implementar otimização e compressão de imagens.
+## 🎯 Funcionalidades
 
-## 11. Notificações e acompanhamento
-- [x] Implementar sistema de notificações.
-- [x] Implementar notificações de novos agendamentos.
-- [x] Implementar notificações de alterações.
-- [x] Implementar notificações de cancelamentos.
-- [x] Implementar notificações de proximidade de prazos.
-- [x] Implementar identificação de serviços atrasados.
-- [x] Criar View de Notificações.
-- [x] Criar View de Acompanhamento de Serviços.
-- [x] Implementar atualização dos status dos serviços.
-- [x] Implementar consulta do histórico completo de execução.
+- Cadastro e gerenciamento de empresas, usuários e funcionários.
+- Login e controle de acesso por perfil.
+- Cadastro e gerenciamento de serviços.
+- Criação, edição, cancelamento e consulta de agendamentos.
+- Visualização de agenda e identificação de conflitos de horários.
+- Consulta à previsão do tempo no planejamento dos serviços.
+- Visualização dos serviços destinados a cada executor.
+- Registro de início, finalização, observações e duração dos serviços.
+- Registro de fotos e consulta ao histórico de execução.
+- Visualização de endereço, localização e rotas.
 
-## 12. Segurança e validação
-- [x] Implementar comunicação HTTPS.
-- [x] Validar autenticação em todas as rotas protegidas.
-- [x] Validar permissões de acesso.
-- [ ] Verificar isolamento dos dados entre empresas.
-- [x] Implementar tratamento global de erros.
-- [x] Implementar mensagens de erro e conexão.
-- [x] Implementar mecanismos de backup.
-- [x] Verificar integridade dos registros.
-- [x] Adequar tratamento de dados à LGPD.
+---
 
-## 13. Integração e testes
-- [x] Integrar frontend e backend.
-- [ ] Testar operações CRUD.
-- [ ] Testar autenticação e autorização.
-- [ ] Testar todos os níveis de acesso.
-- [ ] Testar isolamento entre empresas.
-- [ ] Testar criação e edição de agendamentos.
-- [x] Testar algoritmo de disponibilidade.
-- [x] Testar conflitos de horários.
-- [x] Testar início e finalização de serviços.
-- [x] Testar envio e armazenamento de fotografias.
-- [ ] Testar APIs externas.
-- [ ] Testar notificações.
-- [ ] Realizar testes de responsividade.
-- [ ] Corrigir bugs identificados.
+## 🛠 Tecnologias
 
-## 14. Finalização
-- [x] Revisar código-fonte.
-- [x] Refatorar componentes e funções.
-- [ ] Verificar todos os requisitos funcionais.
-- [ ] Verificar todos os requisitos não funcionais.
-- [ ] Realizar testes finais em Android.
-- [x] Atualizar documentação técnica.
-- [ ] Organizar versão final no GitHub.
-- [ ] Preparar apresentação do projeto.
-- [ ] Realizar entrega final.
+| Tecnologia | Uso |
+|---|---|
+| JavaScript | Linguagem principal |
+| React Native | Desenvolvimento da aplicação mobile |
+| Expo / Expo Go | Execução e testes do aplicativo |
+| Firebase | Serviços de backend e armazenamento de dados |
+| Supabase | Serviços de banco de dados e integração |
+| APIs externas | Recursos como previsão do tempo e localização |
+| Bibliotecas do Expo | Recursos nativos do dispositivo, como câmera e imagens |
+| Visual Studio Code | Ambiente de desenvolvimento |
+| Git e GitHub | Versionamento e colaboração |
+
+---
+
+## 🏗 Estrutura do Projeto
+
+```text
+ProjetoAgendamento/
+│
+├── assets/                    # Imagens, ícones e recursos visuais
+│
+├── src/
+│   ├── components/            # Componentes reutilizáveis
+│   ├── converters/             # Conversão e tratamento de dados
+│   ├── models/                 # Modelos de dados
+│   ├── pages/                  # Telas da aplicação
+│   ├── repositories/           # Acesso e persistência de dados
+│   ├── services/               # Serviços e integrações externas
+│   ├── slices/                 # Gerenciamento de estados
+│   ├── theme/                  # Temas e estilos globais
+│   └── utils/                  # Funções utilitárias
+│
+├── App.js                      # Componente principal
+├── firebase-init.js            # Inicialização do Firebase
+├── supabase-init.js             # Inicialização do Supabase
+├── firebase-credentials.js      # Credenciais locais do Firebase
+├── supabase-credentials.js     # Credenciais locais do Supabase
+├── store.js                    # Configuração da store
+├── package.json                # Dependências e scripts
+└── app.json                    # Configurações do Expo
+```
+
+---
+
+## ▶️ Como Executar
+
+### Pré-requisitos
+
+- [Node.js](https://nodejs.org/) instalado.
+- Aplicativo [Expo Go](https://expo.dev/go) instalado no celular.
+- Projetos configurados no [Firebase](https://firebase.google.com/) e no [Supabase](https://supabase.com/).
+
+### 1. Clonar o repositório
+
+```bash
+git clone URL_DO_REPOSITORIO
+cd ProjetoAgendamento
+```
+
+### 2. Instalar as dependências
+
+```bash
+npm install
+```
+
+### 3. Configurar as credenciais
+
+Na **raiz do projeto**, crie os arquivos `firebase-credentials.js` e `supabase-credentials.js`, utilizando os mesmos nomes de exportação esperados pelos arquivos de inicialização.
+
+**`firebase-credentials.js`**
+```javascript
+export const firebaseConfig = {
+  apiKey: "SUA_FIREBASE_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  projectId: "SEU_PROJECT_ID",
+  storageBucket: "SEU_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "SEU_MESSAGING_SENDER_ID",
+  appId: "SEU_APP_ID"
+};
+```
+
+**`supabase-credentials.js`**
+```javascript
+export const EXPO_PUBLIC_SUPABASE_URL = "SUA_SUPABASE_URL";
+export const EXPO_PUBLIC_SUPABASE_KEY = "SUA_SUPABASE_PUBLISHABLE_KEY";
+```
+
+Substitua os valores de exemplo pelas configurações dos projetos utilizados pela equipe:
+
+- **Firebase:** Console do Firebase → Configurações do projeto → Seus aplicativos.
+- **Supabase:** painel do projeto → configurações de API, utilizando a URL e a chave pública (*publishable*).
+
+
+### 4. Iniciar o aplicativo
+
+```bash
+npx expo start
+```
+
+Após iniciar, escaneie o QR Code exibido no terminal ou no navegador usando o **Expo Go**. O celular e o computador devem estar conectados à mesma rede, quando utilizado o modo de conexão local.
+
+---
+
+## 👥 Equipe
+
+Projeto desenvolvido para a disciplina de **Programação de Software e Aplicativos II (PSA II)** - Curso de Sistemas de Informação, **Instituto Federal do Paraná (IFPR) - Campus Palmas**.
+
+| Integrantes: |
+|---|
+| **Jonathan Camargo** |
+| **Gabriel Santin** |
+| **Igor Cezar** |
+
+---
+
+</div>

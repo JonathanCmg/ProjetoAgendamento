@@ -1,13 +1,20 @@
 import { useCallback, useState } from "react";
 import { Alert, FlatList, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Card, Text } from "react-native-paper";
+import { ActivityIndicator, Avatar, Button, Card, FAB, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import CorpoCartao from "../components/CorpoCartao";
+import AcoesCartao from "../components/AcoesCartao";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
+import EstadoVazio from "../components/EstadoVazio";
+import InfoLinha from "../components/InfoLinha";
 import { PERMISSOES, temPermissao } from "../models/permissoes";
 import { excluirServico, listarServicos } from "../services/servicoService";
 import { formatarDuracao } from "../utils/formatarData";
 
 export default function PageServicos({ navigation }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const usuario = useSelector((state) => state.usuarioLogado.usuarioLogado);
   const podeGerenciar = temPermissao(usuario, PERMISSOES.GERENCIAR_SERVICOS);
   const [lista, setLista] = useState([]);
@@ -50,42 +57,53 @@ export default function PageServicos({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {podeGerenciar && (
-        <Button mode="contained" icon="plus" onPress={() => navigation.navigate("FormServico")} style={styles.botao}>
-          Novo serviço
-        </Button>
-      )}
-      {!!erro && <Text style={styles.erro}>{erro}</Text>}
+      {!!erro && <EstadoVazio icone="wifi-off" texto={erro} />}
       <FlatList
         data={lista}
         keyExtractor={(s) => s.id}
-        contentContainerStyle={styles.lista}
-        ListEmptyComponent={<Text style={styles.erro}>Nenhum serviço cadastrado.</Text>}
+        contentContainerStyle={[styles.lista, { paddingBottom: 96 + insets.bottom }]}
+        ListEmptyComponent={erro ? null : <EstadoVazio icone="wrench-outline" texto="Nenhum serviço cadastrado." />}
         renderItem={({ item }) => (
           <Card style={styles.card}>
-            <Card.Title title={item.nome} subtitle={`Duração: ${formatarDuracao(item.duracaoEstimadaMin)}`} />
-            <Card.Content>
-              {!!item.descricao && <Text>{item.descricao}</Text>}
-              {!!item.prazoMaximoMin && <Text>Prazo máximo: {formatarDuracao(item.prazoMaximoMin)}</Text>}
-            </Card.Content>
+            <Card.Title
+              title={item.nome}
+              titleStyle={styles.titulo}
+              left={(props) => (
+                <Avatar.Icon {...props} icon="wrench-outline" color={colors.primary} style={{ backgroundColor: colors.primaryContainer }} />
+              )}
+            />
+            <CorpoCartao semTopo>
+              {!!item.descricao && <Text variant="bodyMedium">{item.descricao}</Text>}
+              <InfoLinha icone="clock-outline" texto={`Duração estimada: ${formatarDuracao(item.duracaoEstimadaMin)}`} />
+              <InfoLinha icone="flag-outline" texto={item.prazoMaximoMin ? `Prazo máximo: ${formatarDuracao(item.prazoMaximoMin)}` : null} />
+            </CorpoCartao>
             {podeGerenciar && (
-              <Card.Actions>
-                <Button onPress={() => navigation.navigate("FormServico", { servicoId: item.id })}>Editar</Button>
-                <Button onPress={() => excluir(item)}>Excluir</Button>
-              </Card.Actions>
+              <AcoesCartao>
+                <Button icon="pencil-outline" onPress={() => navigation.navigate("FormServico", { servicoId: item.id })}>Editar</Button>
+                <Button icon="delete-outline" textColor={colors.error} onPress={() => excluir(item)}>Excluir</Button>
+              </AcoesCartao>
             )}
           </Card>
         )}
       />
+      {podeGerenciar && (
+        <FAB
+          icon="plus"
+          label="Novo serviço"
+          color={colors.onSecondary}
+          style={[styles.fab, { backgroundColor: colors.secondary, bottom: 16 + insets.bottom }]}
+          onPress={() => navigation.navigate("FormServico")}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  botao: { margin: 16, marginBottom: 0 },
-  lista: { padding: 16, paddingBottom: 32 },
+  lista: { padding: 16, paddingBottom: 96 },
   card: { marginBottom: 12 },
+  titulo: { fontWeight: "700" },
   centro: { flex: 1, justifyContent: "center" },
-  erro: { textAlign: "center", marginTop: 24 },
+  fab: { position: "absolute", right: 16, bottom: 16 },
 });

@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Card, Chip, Text } from "react-native-paper";
+import { ActivityIndicator } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import CartaoServico from "../components/CartaoServico";
+import EstadoVazio from "../components/EstadoVazio";
 import FormSelecao from "../components/FormSelecao";
 import { STATUS_AGENDAMENTO } from "../models/Agendamento";
 import { estaAtrasado } from "../models/execucaoRegras";
 import { observarAgendamentos } from "../services/agendamentoService";
 import { listarFuncionarios } from "../services/funcionarioService";
 import { listarServicos } from "../services/servicoService";
-import { formatarDataHora, formatarDuracao, ROTULOS_STATUS } from "../utils/formatarData";
+import { formatarDuracao } from "../utils/formatarData";
 
 const FILTROS = [
   { id: "ativos", nome: "Em aberto" },
@@ -21,6 +24,7 @@ const FILTROS = [
 
 export default function PageAcompanhamento({ navigation }) {
   const usuario = useSelector((state) => state.usuarioLogado.usuarioLogado);
+  const insets = useSafeAreaInsets();
   const [ags, setAgs] = useState(null);
   const [servicos, setServicos] = useState({});
   const [nomes, setNomes] = useState({});
@@ -49,8 +53,8 @@ export default function PageAcompanhamento({ navigation }) {
     return todos.filter((a) => a.status === filtro);
   }, [ags, filtro, servicos]);
 
-  if (erro) return <Text style={styles.centro}>{erro}</Text>;
-  if (!ags) return <ActivityIndicator style={styles.centro} />;
+  if (erro) return <EstadoVazio icone="wifi-off" texto={erro} />;
+  if (!ags) return <ActivityIndicator style={styles.carregando} />;
 
   return (
     <View style={styles.container}>
@@ -60,26 +64,26 @@ export default function PageAcompanhamento({ navigation }) {
       <FlatList
         data={lista}
         keyExtractor={(a) => a.id}
-        contentContainerStyle={styles.lista}
-        ListEmptyComponent={<Text style={styles.centro}>Nenhum serviço neste filtro.</Text>}
+        contentContainerStyle={[styles.lista, { paddingBottom: 32 + insets.bottom }]}
+        ListEmptyComponent={<EstadoVazio icone="clipboard-check-outline" texto="Nenhum serviço neste filtro." />}
         renderItem={({ item }) => {
           const servico = servicos[item.servicoId];
-          const atrasado = estaAtrasado(item, servico);
           return (
-            <Card style={styles.card} onPress={() => navigation.navigate("DetalheAgendamento", { agendamentoId: item.id })}>
-              <Card.Title title={servico?.nome ?? "Serviço"} subtitle={formatarDataHora(item.inicioPrevisto)} />
-              <Card.Content>
-                <Text>Responsável: {nomes[item.executorId] ?? "-"}</Text>
-                <Text>Cliente: {item.cliente.nome}</Text>
-                {item.execucao?.tempoRealMin != null && (
-                  <Text>Tempo real: {formatarDuracao(item.execucao.tempoRealMin)}</Text>
-                )}
-                <View style={styles.chips}>
-                  <Chip compact>{ROTULOS_STATUS[item.status] ?? item.status}</Chip>
-                  {atrasado && <Chip compact icon="clock-alert-outline" style={styles.atraso}>Atrasado</Chip>}
-                </View>
-              </Card.Content>
-            </Card>
+            <CartaoServico
+              titulo={servico?.nome ?? "Serviço"}
+              horario={item.inicioPrevisto}
+              status={item.status}
+              atrasado={estaAtrasado(item, servico)}
+              linhas={[
+                { icone: "account-hard-hat", texto: `Responsável: ${nomes[item.executorId] ?? "-"}` },
+                { icone: "account-outline", texto: item.cliente.nome ? `Cliente: ${item.cliente.nome}` : null },
+                {
+                  icone: "timer-outline",
+                  texto: item.execucao?.tempoRealMin != null ? `Tempo real: ${formatarDuracao(item.execucao.tempoRealMin)}` : null,
+                },
+              ]}
+              onPress={() => navigation.navigate("DetalheAgendamento", { agendamentoId: item.id })}
+            />
           );
         }}
       />
@@ -91,8 +95,5 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   filtros: { padding: 16, paddingBottom: 0 },
   lista: { padding: 16, paddingBottom: 32 },
-  card: { marginBottom: 12 },
-  chips: { flexDirection: "row", gap: 8, marginTop: 8 },
-  atraso: { backgroundColor: "#FFDAD6" },
-  centro: { textAlign: "center", marginTop: 48 },
+  carregando: { marginTop: 48 },
 });
