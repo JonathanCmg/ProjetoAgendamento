@@ -10,7 +10,9 @@ import { removerUsuarioLogado, setEmpresa, setUsuarioLogado } from "./src/slices
 import { buscarEmpresa, buscarUsuario, sair } from "./src/services/loginService";
 import { estadoAuth } from "./src/services/estadoAuth";
 import LoginStackNavigator from "./src/components/LoginStackNavigator";
-import DrawerNavigator from "./src/components/DrawerNavigator";
+import NavegadorLogado from "./src/components/NavegadorLogado";
+import ErrorBoundary from "./src/components/ErrorBoundary";
+import { tema, temaNavegacao } from "./src/theme/tema";
 
 function Raiz() {
   const dispatch = useDispatch();
@@ -18,9 +20,9 @@ function Raiz() {
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    // Roda sempre que alguém loga ou desloga (e quando o app abre)
+
     const cancelar = onAuthStateChanged(auth, async (usuarioAuth) => {
-      // Durante o cadastro de empresa, quem entra no app é a própria tela de cadastro
+
       if (estadoAuth.cadastrando) return;
 
       if (!usuarioAuth) {
@@ -63,15 +65,17 @@ function Raiz() {
     );
   }
 
-  return usuarioLogado ? <DrawerNavigator /> : <LoginStackNavigator />;
+  return usuarioLogado ? <NavegadorLogado /> : <LoginStackNavigator />;
 }
 
 export default function App() {
   return (
     <Provider store={store}>
-      <PaperProvider>
-        <NavigationContainer>
-          <Raiz />
+      <PaperProvider theme={tema}>
+        <NavigationContainer theme={temaNavegacao}>
+          <ErrorBoundary>
+            <Raiz />
+          </ErrorBoundary>
         </NavigationContainer>
       </PaperProvider>
     </Provider>

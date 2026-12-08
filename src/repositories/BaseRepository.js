@@ -12,9 +12,6 @@ import {
 import firebaseConverter from "../converters/firebaseConverter";
 import { db } from "../../firebase-init";
 
-// O "caminho" é a lista de partes até a coleção. Exemplos:
-//   ["usuarios"]
-//   ["empresas", empresaId, "servicos"]   (subcoleção)
 export default class BaseRepository {
   constructor(ModelClass, ...caminho) {
     this.collectionRef = collection(db, ...caminho).withConverter(

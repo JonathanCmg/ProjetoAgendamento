@@ -7,19 +7,18 @@ export const STATUS_AGENDAMENTO = {
   CANCELADO: "cancelado",
 };
 
-// Documento: empresas/{empresaId}/agendamentos/{agendamentoId}
-// "Atrasado" NÃO é um status gravado: é calculado (não concluído e prazo vencido).
 export default class Agendamento extends BaseModel {
   constructor(dados) {
     super(dados);
     this.servicoId = dados?.servicoId ?? null;
     this.executorId = dados?.executorId ?? null;
     this.criadoPorId = dados?.criadoPorId ?? null;
-    this.inicioPrevisto = dados?.inicioPrevisto ?? null; // Date
-    this.fimPrevisto = dados?.fimPrevisto ?? null; // Date (início + duração do serviço)
+    this.inicioPrevisto = dados?.inicioPrevisto ?? null;
+    this.fimPrevisto = dados?.fimPrevisto ?? null;
     this.cliente = {
       nome: dados?.cliente?.nome ?? "",
       telefone: dados?.cliente?.telefone ?? "",
+      cpf: dados?.cliente?.cpf ?? "",
     };
     this.endereco = {
       cep: dados?.endereco?.cep ?? "",
@@ -31,7 +30,8 @@ export default class Agendamento extends BaseModel {
     };
     this.observacoes = dados?.observacoes ?? "";
     this.status = dados?.status ?? STATUS_AGENDAMENTO.AGENDADO;
-    this.execucao = dados?.execucao ?? null; // só existe depois de iniciar o serviço
+    this.execucao = dados?.execucao ?? null;
+    this.historico = dados?.historico ?? [];
   }
 
   static normalizarExecucao(e) {
@@ -59,6 +59,7 @@ export default class Agendamento extends BaseModel {
       observacoes: this.observacoes,
       status: this.status,
       execucao: this.execucao,
+      historico: this.historico,
     };
   }
 
@@ -73,6 +74,7 @@ export default class Agendamento extends BaseModel {
     this.cliente = {
       nome: dados.cliente?.nome ?? "",
       telefone: dados.cliente?.telefone ?? "",
+      cpf: dados.cliente?.cpf ?? "",
     };
     this.endereco = {
       cep: dados.endereco?.cep ?? "",
@@ -85,6 +87,7 @@ export default class Agendamento extends BaseModel {
     this.observacoes = dados.observacoes ?? "";
     this.status = dados.status ?? STATUS_AGENDAMENTO.AGENDADO;
     this.execucao = Agendamento.normalizarExecucao(dados.execucao);
+    this.historico = (dados.historico ?? []).map((h) => ({ ...h, em: BaseModel.paraData(h.em) }));
     return this;
   }
 }

@@ -22,7 +22,20 @@
     },
     "plugins": [
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O app usa a câmera para registrar fotos da execução dos serviços."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O app usa sua localização para traçar a rota até o serviço."
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ]
   }
 }

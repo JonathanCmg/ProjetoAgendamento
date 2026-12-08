@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu() { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function daEmpresa(empresaId) { return logado() && eu().empresaId == empresaId && eu().ativo == true; }
+    function ehAdmin(empresaId) { return daEmpresa(empresaId) && eu().perfil == 'administrador'; }
+    function gerencia(empresaId) { return daEmpresa(empresaId) && eu().perfil in ['administrador', 'agendador']; }
+
+    match /usuarios/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || eu().empresaId == resource.data.empresaId);
+      allow create: if logado() && (
+        (request.auth.uid == uid && request.resource.data.perfil == 'administrador') ||
+        ehAdmin(request.resource.data.empresaId));
+      allow update: if ehAdmin(resource.data.empresaId) && request.resource.data.empresaId == resource.data.empresaId;
+    }
+
+    match /empresas/{empresaId} {
+      allow create: if logado();
+      allow read: if daEmpresa(empresaId) || (logado() && request.auth.uid != null && resource == null);
+      allow update: if ehAdmin(empresaId);
+      allow delete: if logado();
+
+      match /servicos/{id} {
+        allow read: if daEmpresa(empresaId);
+        allow write: if ehAdmin(empresaId)
+          && request.resource.data.nome is string && request.resource.data.duracaoEstimadaMin > 0;
+      }
+
+      match /agendamentos/{id} {
+        allow read: if gerencia(empresaId) || (daEmpresa(empresaId) && resource.data.executorId == request.auth.uid);
+        allow create, delete: if gerencia(empresaId);
+        allow update: if gerencia(empresaId) || (daEmpresa(empresaId) && resource.data.executorId == request.auth.uid);
+      }
+
+      match /notificacoes/{id} {
+        allow read, update: if daEmpresa(empresaId) && resource.data.destinatarioId == request.auth.uid;
+        allow create: if daEmpresa(empresaId);
+      }
+    }
+  }
+}

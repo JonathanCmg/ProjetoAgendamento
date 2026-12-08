@@ -10,8 +10,6 @@ import { estadoAuth } from "./estadoAuth";
 const empresaRepository = new EmpresaRepository();
 const usuarioRepository = new UsuarioRepository();
 
-// Cria: usuário no Authentication + empresa + documento do administrador.
-// Se algo falhar no meio, desfaz o que já tinha sido criado.
 export async function cadastrarEmpresaComAdmin({ empresa: dadosEmpresa, admin }) {
   estadoAuth.cadastrando = true;
   let credencial = null;
@@ -32,19 +30,20 @@ export async function cadastrarEmpresaComAdmin({ empresa: dadosEmpresa, admin })
     await empresaRepository.salvar(empresa);
 
     const usuario = new Usuario({
-      id: credencial.user.uid, // o documento usa o uid como id
+      id: credencial.user.uid,
       nome: admin.nome.trim(),
       email: admin.email.trim(),
       telefone: admin.telefone?.trim() ?? "",
       empresaId: empresa.getId(),
       perfil: PERFIS.ADMINISTRADOR,
       ativo: true,
+      aceiteLgpdEm: new Date(),
     });
     await usuarioRepository.salvar(usuario);
 
     return usuario;
   } catch (error) {
-    // Desfaz (melhor esforço) para não deixar lixo no banco
+
     try {
       if (empresa?.getId()) await empresaRepository.deletar(empresa.getId());
     } catch (e) {}

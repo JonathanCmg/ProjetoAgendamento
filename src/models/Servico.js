@@ -1,6 +1,5 @@
 import BaseModel from "./BaseModel";
 
-// Documento: empresas/{empresaId}/servicos/{servicoId}
 export default class Servico extends BaseModel {
   constructor(dados) {
     super(dados);
@@ -9,7 +8,9 @@ export default class Servico extends BaseModel {
     this.duracaoEstimadaMin = dados?.duracaoEstimadaMin ?? 0;
     this.prazoMaximoMin = dados?.prazoMaximoMin ?? 0;
     this.informacoesAdicionais = dados?.informacoesAdicionais ?? "";
-    this.tarefas = dados?.tarefas ?? []; // [{ titulo: "Conferir material" }]
+    this.tarefas = dados?.tarefas ?? [];
+    this.exigeDescricao = dados?.exigeDescricao ?? false;
+    this.exigeFotos = dados?.exigeFotos ?? false;
   }
 
   toFirestore() {
@@ -21,6 +22,8 @@ export default class Servico extends BaseModel {
       prazoMaximoMin: this.prazoMaximoMin,
       informacoesAdicionais: this.informacoesAdicionais,
       tarefas: this.tarefas,
+      exigeDescricao: this.exigeDescricao,
+      exigeFotos: this.exigeFotos,
     };
   }
 
@@ -33,6 +36,8 @@ export default class Servico extends BaseModel {
     this.prazoMaximoMin = dados.prazoMaximoMin ?? 0;
     this.informacoesAdicionais = dados.informacoesAdicionais ?? "";
     this.tarefas = dados.tarefas ?? [];
+    this.exigeDescricao = dados.exigeDescricao ?? false;
+    this.exigeFotos = dados.exigeFotos ?? false;
     return this;
   }
 }

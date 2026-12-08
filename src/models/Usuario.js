@@ -1,7 +1,5 @@
 import BaseModel from "./BaseModel";
 
-// Documento: usuarios/{uid}  (o id do documento é o uid do Authentication)
-// A senha NUNCA é guardada aqui, só no Authentication.
 export default class Usuario extends BaseModel {
   constructor(dados) {
     super(dados);
@@ -12,6 +10,7 @@ export default class Usuario extends BaseModel {
     this.perfil = dados?.perfil ?? null;
     this.ativo = dados?.ativo ?? true;
     this.servicosIds = dados?.servicosIds ?? [];
+    this.aceiteLgpdEm = dados?.aceiteLgpdEm ?? null;
   }
 
   toFirestore() {
@@ -24,6 +23,7 @@ export default class Usuario extends BaseModel {
       perfil: this.perfil,
       ativo: this.ativo,
       servicosIds: this.servicosIds,
+      aceiteLgpdEm: this.aceiteLgpdEm,
     };
   }
 
@@ -37,10 +37,10 @@ export default class Usuario extends BaseModel {
     this.perfil = dados.perfil ?? null;
     this.ativo = dados.ativo ?? true;
     this.servicosIds = dados.servicosIds ?? [];
+    this.aceiteLgpdEm = BaseModel.paraData(dados.aceiteLgpdEm);
     return this;
   }
 
-  // Objeto simples (serializável) para guardar no Redux
   toPlain() {
     return {
       id: this.id,

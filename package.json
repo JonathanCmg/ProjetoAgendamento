@@ -5,18 +5,25 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@react-navigation/bottom-tabs": "^7.22.0",
     "@react-navigation/drawer": "^7.14.5",
     "@react-navigation/native": "^7.5.2",
     "@react-navigation/native-stack": "^7.21.1",
     "@reduxjs/toolkit": "^2.15.0",
-    "expo": "^58.0.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "base64-arraybuffer": "^1.0.2",
+    "expo": "~58.1.1",
     "expo-font": "~58.0.12",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-location": "~58.0.24",
     "expo-status-bar": "~58.0.5",
     "firebase": "^12.19.0",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
+    "react-native-maps": "1.29.11",
     "react-native-paper": "^5.15.5",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
@@ -29,7 +36,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "node --experimental-default-type=module --import ./tests/register.mjs --test tests/regras.test.js"
   },
   "private": true
 }

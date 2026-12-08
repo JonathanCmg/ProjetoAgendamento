@@ -22,18 +22,15 @@ export async function sair() {
   await signOut(auth);
 }
 
-// Busca os dados do usuário (empresaId, perfil...) pelo uid
 export async function buscarUsuario(uid) {
   return usuarioRepository.buscarId(uid);
 }
 
-// Busca a empresa do usuário (retorna null se não existir)
 export async function buscarEmpresa(empresaId) {
   if (!empresaId) return null;
   return empresaRepository.buscarId(empresaId);
 }
 
-// Traduz os códigos de erro do Firebase Auth para mensagens amigáveis
 export function traduzirErroAuth(error) {
   switch (error?.code) {
     case "auth/invalid-email":
