@@ -24,7 +24,15 @@ export default function NavegadorLogado() {
   }, [usuario]);
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: "#FFFFFF" },
+        headerTintColor: "#172B33",
+        headerTitleStyle: { fontWeight: "700" },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: "#F4F7F8" },
+      }}
+    >
       <Stack.Screen name="Drawer" component={DrawerNavigator} options={{ headerShown: false }} />
       <Stack.Screen
         name="DetalheServico"
