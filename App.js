@@ -12,6 +12,7 @@ import { estadoAuth } from "./src/services/estadoAuth";
 import LoginStackNavigator from "./src/components/LoginStackNavigator";
 import NavegadorLogado from "./src/components/NavegadorLogado";
 import ErrorBoundary from "./src/components/ErrorBoundary";
+import { tema, temaNavegacao } from "./src/theme/tema";
 
 function Raiz() {
   const dispatch = useDispatch();
@@ -70,8 +71,8 @@ function Raiz() {
 export default function App() {
   return (
     <Provider store={store}>
-      <PaperProvider>
-        <NavigationContainer>
+      <PaperProvider theme={tema}>
+        <NavigationContainer theme={temaNavegacao}>
           <ErrorBoundary>
             <Raiz />
           </ErrorBoundary>

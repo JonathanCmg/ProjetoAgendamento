@@ -1,16 +1,27 @@
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Card, Chip, SegmentedButtons, Text } from "react-native-paper";
+import { ActivityIndicator, Button, SegmentedButtons, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
+import CartaoServico from "../components/CartaoServico";
+import EstadoVazio from "../components/EstadoVazio";
 import { STATUS_AGENDAMENTO } from "../models/Agendamento";
 import { estaAtrasado } from "../models/execucaoRegras";
 import { buscarServicosPorId, listarAgendamentosDoExecutor } from "../services/execucaoService";
-import { fimDoDia, formatarDataHora, formatarDuracao, formatarEndereco, ROTULOS_STATUS } from "../utils/formatarData";
+import { fimDoDia, formatarDuracao, formatarEndereco } from "../utils/formatarData";
 
 const ENCERRADOS = [STATUS_AGENDAMENTO.CONCLUIDO, STATUS_AGENDAMENTO.CANCELADO];
 
+const VAZIO = {
+  hoje: { icone: "calendar-check-outline", texto: "Nenhum serviço para hoje." },
+  proximos: { icone: "calendar-arrow-right", texto: "Nenhum serviço agendado para os próximos dias." },
+  historico: { icone: "history", texto: "Você ainda não realizou nenhum serviço." },
+};
+
 export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const usuario = useSelector((state) => state.usuarioLogado.usuarioLogado);
 
   const [agendamentos, setAgendamentos] = useState([]);
@@ -52,36 +63,24 @@ export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
     return agendamentos.filter((a) => ENCERRADOS.includes(a.status)).reverse();
   }, [agendamentos, aba]);
 
-  const vazio = {
-    hoje: "Nenhum serviço para hoje.",
-    proximos: "Nenhum serviço agendado para os próximos dias.",
-    historico: "Você ainda não realizou nenhum serviço.",
-  }[aba];
-
   function renderItem({ item }) {
     const servico = servicos[item.servicoId];
-    const atrasado = estaAtrasado(item, servico);
     return (
-      <Card style={styles.card} onPress={() => navigation.navigate("DetalheServico", { agendamentoId: item.id })}>
-        <Card.Title title={servico?.nome ?? "Serviço"} subtitle={formatarDataHora(item.inicioPrevisto)} />
-        <Card.Content>
-          {!!item.cliente?.nome && <Text variant="bodyMedium">Cliente: {item.cliente.nome}</Text>}
-          {!!formatarEndereco(item.endereco) && <Text variant="bodyMedium">{formatarEndereco(item.endereco)}</Text>}
-          {!!servico?.duracaoEstimadaMin && (
-            <Text variant="bodySmall" style={styles.linha}>
-              Duração estimada: {formatarDuracao(servico.duracaoEstimadaMin)}
-            </Text>
-          )}
-          <View style={styles.chips}>
-            <Chip compact>{ROTULOS_STATUS[item.status] ?? item.status}</Chip>
-            {atrasado && (
-              <Chip compact icon="clock-alert-outline" style={styles.chipAtraso}>
-                Atrasado
-              </Chip>
-            )}
-          </View>
-        </Card.Content>
-      </Card>
+      <CartaoServico
+        titulo={servico?.nome ?? "Serviço"}
+        horario={item.inicioPrevisto}
+        status={item.status}
+        atrasado={estaAtrasado(item, servico)}
+        linhas={[
+          { icone: "account-outline", texto: item.cliente?.nome },
+          { icone: "map-marker-outline", texto: formatarEndereco(item.endereco) },
+          {
+            icone: "timer-outline",
+            texto: servico?.duracaoEstimadaMin ? `Duração estimada: ${formatarDuracao(servico.duracaoEstimadaMin)}` : null,
+          },
+        ]}
+        onPress={() => navigation.navigate("DetalheServico", { agendamentoId: item.id })}
+      />
     );
   }
 
@@ -91,9 +90,9 @@ export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
         value={aba}
         onValueChange={setAba}
         buttons={[
-          { value: "hoje", label: "Hoje" },
-          { value: "proximos", label: "Próximos" },
-          { value: "historico", label: "Histórico" },
+          { value: "hoje", label: "Hoje", icon: "calendar-today" },
+          { value: "proximos", label: "Próximos", icon: "calendar-arrow-right" },
+          { value: "historico", label: "Histórico", icon: "history" },
         ]}
         style={styles.abas}
       />
@@ -102,9 +101,7 @@ export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
         <ActivityIndicator style={styles.centro} />
       ) : erro ? (
         <View style={styles.centro}>
-          <Text variant="bodyLarge" style={styles.textoCentro}>
-            {erro}
-          </Text>
+          <EstadoVazio icone="wifi-off" texto={erro} />
           <Button mode="contained" onPress={carregar} style={styles.botao}>
             Tentar novamente
           </Button>
@@ -114,7 +111,7 @@ export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
           data={lista}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
-          contentContainerStyle={styles.lista}
+          contentContainerStyle={[styles.lista, { paddingBottom: 32 + insets.bottom }]}
           refreshControl={
             <RefreshControl
               refreshing={atualizando}
@@ -124,11 +121,14 @@ export default function PageMeusServicos({ navigation, abaInicial = "hoje" }) {
               }}
             />
           }
-          ListEmptyComponent={
-            <Text variant="bodyLarge" style={[styles.textoCentro, styles.vazio]}>
-              {vazio}
-            </Text>
+          ListHeaderComponent={
+            lista.length > 0 ? (
+              <Text variant="labelLarge" style={[styles.contador, { color: colors.onSurfaceVariant }]}>
+                {lista.length} {lista.length === 1 ? "serviço" : "serviços"}
+              </Text>
+            ) : null
           }
+          ListEmptyComponent={<EstadoVazio icone={VAZIO[aba].icone} texto={VAZIO[aba].texto} />}
         />
       )}
     </View>
@@ -139,12 +139,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   abas: { margin: 16, marginBottom: 8 },
   lista: { padding: 16, paddingTop: 8, paddingBottom: 32 },
-  card: { marginBottom: 12 },
-  linha: { marginTop: 4 },
-  chips: { flexDirection: "row", gap: 8, marginTop: 12 },
-  chipAtraso: { backgroundColor: "#FFDAD6" },
+  contador: { marginBottom: 8 },
   centro: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  textoCentro: { textAlign: "center" },
-  vazio: { marginTop: 48 },
   botao: { marginTop: 16 },
 });

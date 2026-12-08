@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
-import { Button, Checkbox, Divider, Text, TextInput } from "react-native-paper";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Button, Checkbox, Divider, Text, TextInput, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useDispatch } from "react-redux";
 import { setEmpresa, setUsuarioLogado } from "../slices/usuarioLogadoSlice";
 import { cadastrarEmpresaComAdmin } from "../services/cadastroService";
@@ -10,6 +12,8 @@ import { traduzirErroAuth } from "../services/loginService";
 
 export default function PageCadastro() {
   const dispatch = useDispatch();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const [nomeEmpresa, setNomeEmpresa] = useState("");
   const [cnpj, setCnpj] = useState("");
@@ -70,7 +74,19 @@ export default function PageCadastro() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 48 + insets.bottom }]} keyboardShouldPersistTaps="handled">
+        <View style={styles.marca}>
+          <View style={[styles.marcaIcone, { backgroundColor: colors.primary }]}>
+            <MaterialCommunityIcons name="calendar-check" size={36} color="#FFFFFF" />
+          </View>
+          <Text variant="headlineSmall" style={styles.marcaTitulo}>
+            Cadastre sua empresa
+          </Text>
+          <Text variant="bodyMedium" style={styles.marcaTexto}>
+            Organize equipe, serviços e agendamentos em um só lugar.
+          </Text>
+        </View>
+
         <Text variant="titleMedium" style={styles.secao}>
           Dados da empresa
         </Text>
@@ -114,5 +130,9 @@ const styles = StyleSheet.create({
   secao: { marginBottom: 12 },
   campo: { marginBottom: 12 },
   divisor: { marginVertical: 16 },
+  marca: { alignItems: "center", marginBottom: 24 },
+  marcaIcone: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  marcaTitulo: { fontWeight: "700", marginBottom: 4 },
+  marcaTexto: { textAlign: "center" },
   botao: { marginTop: 8 },
 });
