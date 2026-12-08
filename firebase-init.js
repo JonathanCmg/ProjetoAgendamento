@@ -8,6 +8,7 @@ const app = initializeApp(firebaseConfig);
 
 const auth = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
+    experimentalAutoDetectLongPolling: true,
 });
 
 const db = getFirestore(app);
