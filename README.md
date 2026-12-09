@@ -81,7 +81,7 @@ Cada empresa tem o seu ambiente independente, com funcionários, serviços e age
 ---
 
 ## 🛠 Tecnologias
-
+ 
 | Tecnologia | Uso |
 |---|---|
 | JavaScript | Linguagem principal |
@@ -92,7 +92,9 @@ Cada empresa tem o seu ambiente independente, com funcionários, serviços e age
 | Cloud Firestore | Banco de dados |
 | Supabase Storage | Armazenamento das fotografias da execução |
 | Open-Meteo | Previsão do tempo (API gratuita, sem chave) |
-| react-native-maps + expo-location | Mapa e localização do aparelho |
+| Leaflet + react-native-webview | Exibição do mapa (sem necessidade de chave de API) |
+| ArcGIS (World Street Map) | Imagens do mapa |
+| expo-location | GPS do aparelho e conversão de endereço em coordenadas |
 | OSRM | Cálculo de rotas (serviço público e gratuito) |
 | expo-image-picker + expo-image-manipulator | Câmera e compressão das fotos |
 | EAS Build | Geração do APK |
@@ -201,30 +203,39 @@ Escaneie o QR Code com o **Expo Go**. O celular e o computador devem estar na me
 ---
 
 ## 📦 Como gerar o APK
-
+ 
 O APK é gerado com o **EAS Build** (serviço do Expo) e publicado na aba *Releases* do GitHub.
-
+ 
 1. Instale a ferramenta e entre na conta do Expo:
-
+ 
 ```bash
 npm install -g eas-cli
 eas login
 ```
-
-2. Em `app.json`, defina o identificador do aplicativo Android:
-
-```json
-"android": { "package": "br.edu.ifpr.worksync" }
+ 
+2. Instale o plugin de propriedades de build e, no `app.json`, defina o identificador do aplicativo Android e desative a minificação do build de release (sem isso o APK pode fechar ao abrir, por causa do otimizador R8):
+ 
+```bash
+npx expo install expo-build-properties
 ```
-
+ 
+```json
+"android": { "package": "br.edu.ifpr.worksync" },
+"plugins": [
+  ["expo-build-properties", { "android": { "enableMinifyInReleaseBuilds": false, "enableShrinkResourcesInReleaseBuilds": false } }]
+]
+```
+ 
+Mantenha os demais plugins que já existem na lista `plugins`.
+ 
 3. Configure o projeto (cria o `eas.json`):
-
+ 
 ```bash
 eas build:configure
 ```
-
+ 
 4. No `eas.json`, deixe o perfil `preview` gerando APK:
-
+ 
 ```json
 {
   "build": {
@@ -235,19 +246,19 @@ eas build:configure
   }
 }
 ```
-
+ 
 5. **Credenciais no build:** o EAS não envia arquivos listados no `.gitignore`. Crie um `.easignore` copiando o `.gitignore` e **removendo** as linhas `firebase-credentials.js` e `supabase-credentials.js`. Sem isso, o APK sai sem as chaves e não funciona.
-
+ 
 6. Gere o APK:
-
+ 
 ```bash
 eas build -p android --profile preview
 ```
-
+ 
 7. Ao terminar (leva alguns minutos), baixe o `.apk` pelo link exibido ou pela página do build em [expo.dev](https://expo.dev).
-
+ 
 8. No GitHub, abra **Releases → Draft a new release**, crie a tag `v1.0.0`, anexe o `.apk` e publique.
-
+ 
 ---
 
 ## 🧪 Roteiro para testar
@@ -262,15 +273,17 @@ eas build -p android --profile preview
 ---
 
 ## 🩹 Problemas comuns
-
+ 
 | Problema | O que fazer |
 |---|---|
 | O app não conecta ao Firebase (`unavailable` / *client is offline*) | Algumas redes bloqueiam a conexão em tempo real do Firestore. Troque de rede ou use dados móveis. |
 | `permission-denied` | Confira se as regras de `firestore.rules` foram publicadas no Firebase. |
 | A foto não é enviada | Confira se o bucket `fotos_execucao` existe, se é público e se a política de envio foi criada. |
-| O mapa fica em branco no APK | Pode ser necessária uma chave do Google Maps em `android.config.googleMaps.apiKey` no `app.json`. |
+| O app fecha logo ao abrir (APK) | Confira se o plugin `expo-build-properties` com `enableMinifyInReleaseBuilds: false` está no `app.json` e gere o APK novamente. |
+| O mapa não carrega | O mapa precisa de internet (carrega o Leaflet e as imagens). Confira a conexão e a permissão de localização. |
+| "Não foi possível localizar este endereço" | Informe logradouro, número e cidade. No Android, a conversão de endereço em coordenadas exige a permissão de localização. |
 | O app pede permissão e o botão não responde | Libere a câmera ou a localização nas configurações do aparelho. |
-
+ 
 ---
 
 ## 📚 Documentação
