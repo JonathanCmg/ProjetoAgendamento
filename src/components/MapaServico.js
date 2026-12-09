@@ -1,11 +1,66 @@
-import { useRef, useState } from "react";
-import { Alert, Linking, Platform, StyleSheet, View } from "react-native";
+
+// Mapa com Leaflet dentro de um WebView: não usa o SDK do Google Maps, então não precisa de chave de API.
+
+import { useMemo, useState } from "react";
+import { Alert, Linking, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Text } from "react-native-paper";
-import MapView, { Marker, Polyline, UrlTile } from "react-native-maps";
+import { WebView } from "react-native-webview";
 import { buscarRota, geocodificarEndereco, obterLocalizacaoAtual } from "../services/mapaService";
 
+function gerarHtml({ destino, origem, rota }) {
+  const dados = JSON.stringify({ destino, origem, rota: rota ? rota.coordenadas : null });
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <style>
+    html, body, #mapa { height: 100%; margin: 0; padding: 0; }
+    .aviso { font-family: sans-serif; padding: 16px; color: #333; }
+  </style>
+</head>
+<body>
+  <div id="mapa"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    if (typeof L === "undefined") {
+      document.body.innerHTML = '<p class="aviso">Não foi possível carregar o mapa. Verifique a conexão.</p>';
+    } else {
+      var d = ${dados};
+      var mapa = L.map("mapa").setView([d.destino.latitude, d.destino.longitude], 16);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri"
+      }).addTo(mapa);
+
+      L.circleMarker([d.destino.latitude, d.destino.longitude], {
+        radius: 11, color: "#FFFFFF", weight: 3, fillColor: "#D96C0F", fillOpacity: 1
+      }).addTo(mapa).bindTooltip("Local do serviço");
+
+      var pontos = [[d.destino.latitude, d.destino.longitude]];
+
+      if (d.origem) {
+        L.circleMarker([d.origem.latitude, d.origem.longitude], {
+          radius: 9, color: "#FFFFFF", weight: 3, fillColor: "#1565C0", fillOpacity: 1
+        }).addTo(mapa).bindTooltip("Você está aqui");
+        pontos.push([d.origem.latitude, d.origem.longitude]);
+      }
+
+      if (d.rota && d.rota.length > 0) {
+        var linha = L.polyline(d.rota.map(function (c) { return [c.latitude, c.longitude]; }), {
+          color: "#1565C0", weight: 5, opacity: 0.9
+        }).addTo(mapa);
+        mapa.fitBounds(linha.getBounds(), { padding: [30, 30] });
+      } else if (pontos.length > 1) {
+        mapa.fitBounds(pontos, { padding: [40, 40] });
+      }
+    }
+  </script>
+</body>
+</html>`;
+}
+
 export default function MapaServico({ endereco }) {
-  const mapaRef = useRef(null);
   const [aberto, setAberto] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState(null);
@@ -13,6 +68,8 @@ export default function MapaServico({ endereco }) {
   const [origem, setOrigem] = useState(null);
   const [rota, setRota] = useState(null);
   const [tracando, setTracando] = useState(false);
+
+  const html = useMemo(() => (destino ? gerarHtml({ destino, origem, rota }) : null), [destino, origem, rota]);
 
   async function abrirMapa() {
     setAberto(true);
@@ -42,13 +99,6 @@ export default function MapaServico({ endereco }) {
     }
   }
 
-  function ajustarMapa(pontos) {
-    mapaRef.current?.fitToCoordinates(pontos, {
-      edgePadding: { top: 48, right: 48, bottom: 48, left: 48 },
-      animated: true,
-    });
-  }
-
   async function tracarRota() {
     setTracando(true);
     try {
@@ -66,14 +116,11 @@ export default function MapaServico({ endereco }) {
       }
       setOrigem(local.coordenadas);
       try {
-        const resultado = await buscarRota(local.coordenadas, destino);
-        setRota(resultado);
-        ajustarMapa(resultado.coordenadas);
+        setRota(await buscarRota(local.coordenadas, destino));
       } catch (error) {
-
+        // RN29: se a API de rotas cair, o mapa continua funcionando (mostra só os dois pontos)
         console.log("ERRO ROTA:", error?.message);
         setRota(null);
-        ajustarMapa([local.coordenadas, destino]);
         Alert.alert("Rota indisponível", "Não foi possível calcular a rota agora. Você pode tentar abrir no Google Maps.");
       }
     } catch (error) {
@@ -109,22 +156,17 @@ export default function MapaServico({ endereco }) {
 
   return (
     <View style={styles.botao}>
-      <MapView
-        ref={mapaRef}
-        style={styles.mapa}
-        initialRegion={{ ...destino, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
-        mapType={Platform.OS === "android" ? "none" : "standard"}
-      >
-        <UrlTile
-          urlTemplate="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-          maximumZ={19}
-          flipY={false}
-          shouldReplaceMapContent={true}
+      <View style={styles.mapa}>
+        <WebView
+          originWhitelist={["*"]}
+          source={{ html }}
+          javaScriptEnabled
+          scrollEnabled={false}
+          nestedScrollEnabled
+          overScrollMode="never"
+          onError={() => setErro("Não foi possível carregar o mapa. Verifique a conexão e tente novamente.")}
         />
-        <Marker coordinate={destino} title="Local do serviço" />
-        {origem && <Marker coordinate={origem} title="Você está aqui" pinColor="blue" />}
-        {rota && <Polyline coordinates={rota.coordenadas} strokeWidth={4} strokeColor="#1565C0" />}
-      </MapView>
+      </View>
 
       {rota && (
         <Text style={styles.info}>
@@ -142,6 +184,6 @@ export default function MapaServico({ endereco }) {
 
 const styles = StyleSheet.create({
   botao: { marginTop: 12 },
-  mapa: { height: 260, width: "100%", borderRadius: 8 },
+  mapa: { height: 260, width: "100%", borderRadius: 12, overflow: "hidden" },
   info: { marginTop: 8, textAlign: "center" },
 });
